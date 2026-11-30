@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: alofind-staging
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: ORDER_WEBHOOK_URL
+        sync: false
+      - key: NEXT_PUBLIC_INDEXABLE
+        value: "false"

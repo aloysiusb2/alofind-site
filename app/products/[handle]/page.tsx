@@ -36,7 +36,9 @@ export default async function Product({ params }: { params: Promise<{ handle: st
   const rel = related(p, 12).map(x => lean(x));
   const acc = accessoriesFor(p, 8).map(x => lean(x));
   const col = p.collections[0];
-  const images = [...new Set([p.image, ...(p.images || [])].filter(Boolean) as string[])];
+  // product photos, then any variant photo not already in the list (compared without the ?v= version)
+  const images: string[] = [];
+  for (const u of [p.image, ...(p.images || []), ...(p.variants || []).map(v => v.image)]) if (u && !images.some(x => x.split("?")[0] === u.split("?")[0])) images.push(u);
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.title, image: images, brand: { "@type": "Brand", name: brand }, description: (p.description || "").replace(/<[^>]+>/g, " ").slice(0, 500),
     offers: variants.length > 1

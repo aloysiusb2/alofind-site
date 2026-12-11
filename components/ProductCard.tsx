@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Lean } from "@/lib/store";
 import { useCart } from "./Cart";
-import { Img } from "./ui";
+import { Img, sized, srcSetFor } from "./ui";
+const CARD_SIZES = "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 280px";
 
 const money = (n: number) => `KSh ${n.toLocaleString("en-KE")}`;
 const pct = (p: number, c?: number) => (c && c > p ? Math.round((1 - p / c) * 100) : 0);
@@ -29,8 +30,8 @@ export function ProductCard({ p, list, priority }: { p: Lean; list?: boolean; pr
   return (
     <div className={"card" + (list ? " list" : "")}>
       <Link href={`/products/${p.handle}`} className="im" aria-label={p.title} tabIndex={-1}>
-        <Img src={p.image} alt={p.title} className="i1" eager={priority} />
-        {p.image2 && <img src={p.image2} alt="" className="i2" loading="lazy" aria-hidden="true" />}
+        <Img src={p.image} alt={p.title} className="i1" eager={priority} sizes={CARD_SIZES} />
+        {p.image2 && <img src={sized(p.image2, 640)} srcSet={srcSetFor(p.image2, 960)} sizes={CARD_SIZES} alt="" className="i2" loading="lazy" aria-hidden="true" onError={e => { e.currentTarget.remove(); }} />}
         {off > 0 && <span className="badge">-{off}%</span>}
       </Link>
       <div className="bd">

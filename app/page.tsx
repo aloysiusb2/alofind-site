@@ -18,16 +18,16 @@ export default function Home() {
       <Slideshow />
       <section className="sec first"><div className="page">
         <div className="sh"><div><span className="eyebrow">Shop by category</span><h2>Featured categories</h2></div><Link href="/collections/all">All products &rarr;</Link></div>
-        <div className="cats">{site.collectionTiles.map(([t, h]) => <Link key={h} className="cat" href={`/collections/${h}`}><span className="ci"><Img src={pic(h)} alt="" /></span><span className="cl">{t}</span></Link>)}</div>
+        <div className="cats">{site.collectionTiles.map(([t, h]) => <Link key={h} className="cat" href={`/collections/${h}`}><span className="ci"><Img src={pic(h)} alt="" sizes="(max-width: 767px) 45vw, 220px" max={640} /></span><span className="cl">{t}</span></Link>)}</div>
       </div></section>
       <div className="benefits" aria-hidden="true"><div className="track">{[...bn, ...bn].map((t, i) => <span key={i}>{i % 5 === 0 ? <b>{t}</b> : t}</span>)}</div></div>
       {d.length > 0 && <section className="sec"><div className="page">
         <div className="sh"><div><span className="eyebrow">Offers</span><h2>Deals &amp; Discounts</h2><p>Products with genuine price reductions.</p></div><Link href="/collections/all?sale=1">View all deals &rarr;</Link></div>
         <Grid items={d} /></div></section>}
       <section className="sec"><div className="page promos">
-        <Link className="promo dark" href="/collections/all-laptops"><span className="eyebrow">Laptops</span><b>Business & student laptops</b><span>HP, Lenovo, Dell and MacBook, new and Ex-UK.</span><span className="btn sm">Shop laptops</span><span className="pim"><Img src={pic("business-laptops-kenya")} alt="" /></span></Link>
-        <Link className="promo" href="/collections/phone-covers"><span className="eyebrow">Covers</span><b>Find your phone cover</b><span>iPhone and Samsung models in many colours.</span><span className="btn sm">Shop covers</span><span className="pim"><Img src={pic("phone-covers")} alt="" /></span></Link>
-        <Link className="promo red" href="/collections/powerbanks-and-chargers"><span className="eyebrow">Charging</span><b>Powerbanks & chargers</b><span>Oraimo, Anker and more.</span><span className="btn sm light">Shop charging</span><span className="pim"><Img src={pic("powerbanks-and-chargers")} alt="" /></span></Link>
+        <Link className="promo dark" href="/collections/all-laptops"><span className="eyebrow">Laptops</span><b>Business & student laptops</b><span>HP, Lenovo, Dell and MacBook, new and Ex-UK.</span><span className="btn sm">Shop laptops</span><span className="pim"><Img src={pic("business-laptops-kenya")} alt="" sizes="(max-width: 767px) 45vw, 260px" max={640} /></span></Link>
+        <Link className="promo" href="/collections/phone-covers"><span className="eyebrow">Covers</span><b>Find your phone cover</b><span>iPhone and Samsung models in many colours.</span><span className="btn sm">Shop covers</span><span className="pim"><Img src={pic("phone-covers")} alt="" sizes="(max-width: 767px) 45vw, 260px" max={640} /></span></Link>
+        <Link className="promo red" href="/collections/powerbanks-and-chargers"><span className="eyebrow">Charging</span><b>Powerbanks & chargers</b><span>Oraimo, Anker and more.</span><span className="btn sm light">Shop charging</span><span className="pim"><Img src={pic("powerbanks-and-chargers")} alt="" sizes="(max-width: 767px) 45vw, 260px" max={640} /></span></Link>
       </div></section>
       {best.length > 0 && <section className="sec"><div className="page">
         <div className="sh"><div><span className="eyebrow">Popular</span><h2>Best Sellers</h2></div><Link href="/collections/best-sellers">View All &rarr;</Link></div>

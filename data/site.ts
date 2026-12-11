@@ -61,5 +61,5 @@ export const site = {
 };
 export type Product = {
   handle: string; title: string; vendor?: string; price: number; compareAt?: number;
-  image?: string; images?: string[]; collections: string[]; description?: string; variants?: { id: string; title: string; price: number }[]; tags?: string[]; seoTitle?: string; seoDescription?: string;
+  image?: string; images?: string[]; collections: string[]; description?: string; variants?: { id: string; title: string; price: number; image?: string }[]; tags?: string[]; seoTitle?: string; seoDescription?: string;
 };

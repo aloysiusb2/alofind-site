@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start -p ${PORT:-10000}"
+    "start": "next start -p ${PORT:-10000}",
+    "test:security": "node --test tests/checkout-security.test.mjs"
   },
   "dependencies": {
     "next": "15.1.12",

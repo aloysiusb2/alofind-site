@@ -2,18 +2,20 @@
 // Product page body: gallery (thumbnails, prev/next, swipe, zoom lightbox), option selectors (combinations that don't
 // exist are disabled; price and URL follow the chosen variant), quantity, add to cart / buy now with feedback,
 // frequently bought together, detail sections, and a sticky purchase bar once the main button scrolls away.
+import { MAX_QTY } from "@/lib/pricing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { Lean, Option, Variant } from "@/lib/store";
 import { useCart } from "./Cart";
 import { swatch } from "./ProductCard";
-import { IconChat, IconChevron, IconClose, IconReturn, IconShield, IconTruck, IconZoom, Img, useOverlay } from "./ui";
+import { IconChat, IconChevron, IconClose, IconReturn, IconShield, IconTruck, IconZoom, Img, useOverlay, sized, srcSetFor } from "./ui";
 import { site } from "@/data/site";
 
 export type Spec = [string, string];
 const money = (n: number) => `KSh ${n.toLocaleString("en-KE")}`;
 
+const sameImg = (a: string, b: string) => a.split("?")[0] === b.split("?")[0];
 export function ProductView(props: {
   handle: string; title: string; brand: string; images: string[]; description: string; compareAt?: number;
   options: Option[]; variants: Variant[]; features: string[]; specs: Spec[]; bundle: Lean[]; collectionHref: string;
@@ -41,6 +43,10 @@ export function ProductView(props: {
     let next = sel.map((x, j) => (j === oi ? val : x));
     if (!variants.some(v => v.values.every((x, j) => x === next[j]))) { const fit = variants.find(v => v.values[oi] === val); if (fit) next = [...fit.values]; }
     setSel(next);
+    // 1) the variant's own photo from Shopify, when the catalogue has one; 2) otherwise a photo whose file name names the colour
+    const nv = variants.find(v => v.values.every((x, j) => x === next[j]));
+    const own = nv?.image ? images.findIndex(u => sameImg(u, nv.image!)) : -1;
+    if (own >= 0) { setImg(own); return; }
     const colourIdx = options.findIndex(o => o.name === "Colour");
     const c = colourIdx >= 0 ? next[colourIdx].toLowerCase().replace(/\s+/g, "-") : "";
     if (c) { const at = images.findIndex(u => u.toLowerCase().includes(c)); if (at >= 0) setImg(at); }
@@ -61,7 +67,7 @@ export function ProductView(props: {
   }, []);
   useEffect(() => { document.documentElement.classList.toggle("has-sbar", showBar); return () => document.documentElement.classList.remove("has-sbar"); }, [showBar]);
 
-  const line = () => variant ? { key: handle + "::" + (variant.title || ""), variant: variant.title || undefined, handle, title, price: variant.price, image: images[0] } : null;
+  const line = () => variant ? { key: handle + "::" + (variant.title || ""), variant: variant.title || undefined, handle, title, price: variant.price, image: variant.image || images[0] } : null;
   const doAdd = (thenCheckout = false) => {
     const l = line(); if (!l) { setState("error"); return; }
     setState("busy");
@@ -100,8 +106,8 @@ export function ProductView(props: {
           <div className="buy" ref={buyRef}>
             <div className="qty" role="group" aria-label="Quantity">
               <button type="button" aria-label="Decrease quantity" onClick={() => setQty(q => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
-              <input aria-label="Quantity" inputMode="numeric" value={qty} onChange={e => setQty(Math.max(1, Math.min(99, Number(e.target.value.replace(/\D/g, "")) || 1)))} />
-              <button type="button" aria-label="Increase quantity" onClick={() => setQty(q => Math.min(99, q + 1))}>+</button>
+              <input aria-label="Quantity" inputMode="numeric" value={qty} onChange={e => setQty(Math.max(1, Math.min(MAX_QTY, Number(e.target.value.replace(/\D/g, "")) || 1)))} />
+              <button type="button" aria-label="Increase quantity" onClick={() => setQty(q => Math.min(MAX_QTY, q + 1))}>+</button>
             </div>
             <button className={"btn atc" + (state === "done" ? " ok" : "")} disabled={!complete || state === "busy"} onClick={() => doAdd(false)}>
               {!complete ? "Unavailable" : state === "busy" ? "Adding…" : state === "done" ? "Added to cart ✓" : "Add to cart"}</button>
@@ -119,7 +125,7 @@ export function ProductView(props: {
       <Details description={description} specs={specs} features={props.features} />
       <div className={"sbar" + (showBar ? " on" : "")} aria-hidden={!showBar}>
         <div className="page sbar-in">
-          <span className="sbi"><Img src={images[0]} alt="" /></span>
+          <span className="sbi"><Img src={images[0]} alt="" sizes="80px" max={320} /></span>
           <div className="sbt"><b>{title}</b>{selLabel && <span className="muted sm">{selLabel}</span>}</div>
           <b className="sbp">{money(price)}</b>
           <button className="btn" tabIndex={showBar ? 0 : -1} disabled={!complete} onClick={() => doAdd(false)}>{state === "done" ? "Added ✓" : "Add to cart"}</button>
@@ -136,14 +142,14 @@ function Gallery({ images, title, index, setIndex, badge }: { images: string[]; 
   return (
     <div className="gal">
       <div className="gmain" onTouchStart={e => { tx.current = e.touches[0].clientX; }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - tx.current; if (Math.abs(d) > 40) go(d < 0 ? 1 : -1); }}>
-        <button className="gzoom-area" aria-label="Open image full screen" onClick={() => setLb(true)}><Img key={images[index]} src={images[index]} alt={`${title}, image ${index + 1} of ${n}`} eager /></button>
+        <button className="gzoom-area" aria-label="Open image full screen" onClick={() => setLb(true)}><Img key={images[index]} src={images[index]} alt={`${title}, image ${index + 1} of ${n}`} eager sizes="(max-width: 1023px) 100vw, 640px" max={1800} /></button>
         {badge && <span className="badge">{badge}</span>}
         <button className="gz" aria-label="Zoom image" onClick={() => setLb(true)}><IconZoom size={20} /></button>
         {n > 1 && <><button className="gar pv" aria-label="Previous image" onClick={() => go(-1)}><IconChevron dir="left" /></button><button className="gar nx" aria-label="Next image" onClick={() => go(1)}><IconChevron dir="right" /></button>
           <span className="gcount">{index + 1} / {n}</span></>}
       </div>
       {n > 1 && <div className="thumbs" role="tablist" aria-label="Product images">{images.map((u, i) => (
-        <button key={u} role="tab" aria-selected={i === index} aria-label={`Show image ${i + 1}`} className={i === index ? "on" : ""} onClick={() => setIndex(i)}><Img src={u} alt="" /></button>))}</div>}
+        <button key={u} role="tab" aria-selected={i === index} aria-label={`Show image ${i + 1}`} className={i === index ? "on" : ""} onClick={() => setIndex(i)}><Img src={u} alt="" sizes="80px" max={320} /></button>))}</div>}
       <Lightbox open={lb} onClose={() => setLb(false)} images={images} index={index} setIndex={setIndex} title={title} />
     </div>
   );
@@ -161,7 +167,7 @@ function Lightbox({ open, onClose, images, index, setIndex, title }: { open: boo
       <div className={"lbimg" + (zoom ? " z" : "")} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); setZoom(!zoom); }}
         onMouseMove={e => { if (!zoom) return; const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
         onTouchStart={e => { tx.current = e.touches[0].clientX; }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - tx.current; if (!zoom && Math.abs(d) > 40) go(d < 0 ? 1 : -1); }}>
-        <img src={images[index]} alt={`${title}, image ${index + 1}`} style={{ transformOrigin: origin }} />
+        <img src={sized(images[index], 1800)} srcSet={srcSetFor(images[index])} sizes="100vw" alt={`${title}, image ${index + 1}`} style={{ transformOrigin: origin }} />
       </div>
       <p className="lbhint">{zoom ? "Click to zoom out" : "Click the image to zoom"} · {index + 1} / {n}</p>
       {n > 1 && <><button className="gar pv" aria-label="Previous image" onClick={() => go(-1)}><IconChevron dir="left" /></button><button className="gar nx" aria-label="Next image" onClick={() => go(1)}><IconChevron dir="right" /></button></>}
@@ -177,7 +183,7 @@ function Bundle({ main, items, qty }: { main: { title: string; price: number; li
       <p className="mh">Frequently bought together</p>
       <label className="bl"><input type="checkbox" checked disabled /><span>This item: {main.title}</span><b>{money(main.price)}</b></label>
       {items.map(i => <label key={i.handle} className="bl"><input type="checkbox" checked={on.includes(i.handle)} onChange={() => setOn(o => o.includes(i.handle) ? o.filter(x => x !== i.handle) : [...o, i.handle])} />
-        <span className="bim"><Img src={i.image} alt="" /></span><span><Link href={`/products/${i.handle}`}>{i.title}</Link></span><b>{money(i.price)}</b></label>)}
+        <span className="bim"><Img src={i.image} alt="" sizes="80px" max={320} /></span><span><Link href={`/products/${i.handle}`}>{i.title}</Link></span><b>{money(i.price)}</b></label>)}
       <button className="btn sec2 full" onClick={() => {
         const extras = items.filter(i => on.includes(i.handle) && i.firstVariant);
         add(main.line, qty, extras.length === 0);

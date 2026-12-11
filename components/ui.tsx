@@ -58,9 +58,14 @@ export function useOverlay(open: boolean, onClose: () => void, panel: RefObject<
 const failImg = (el: HTMLImageElement) => { el.style.display = "none"; el.parentElement?.classList.add("noimg"); };
 export const checkBroken = (fail: (el: HTMLImageElement) => void) => (el: HTMLImageElement | null) => { if (el && el.complete && el.naturalWidth === 0) fail(el); };
 const checkImg = checkBroken(failImg);
-export function Img({ src, alt, className, eager }: { src?: string; alt: string; className?: string; eager?: boolean }) {
+// Shopify's image CDN resizes on request (?width=): send phones small files instead of 1,500px originals.
+const WIDTHS = [160, 320, 480, 640, 960, 1280, 1800];
+const isShopify = (u: string) => /^https:\/\/cdn\.shopify\.com\/s\/files\//.test(u);
+export const sized = (u: string, w: number) => isShopify(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + w : u;
+export const srcSetFor = (u: string, max = 1800) => isShopify(u) ? WIDTHS.filter(w => w <= max).map(w => `${sized(u, w)} ${w}w`).join(", ") : undefined;
+export function Img({ src, alt, className, eager, sizes = "(max-width: 767px) 50vw, 320px", max }: { src?: string; alt: string; className?: string; eager?: boolean; sizes?: string; max?: number }) {
   return src
-    ? <img ref={checkImg} src={src} alt={alt} className={className} loading={eager ? "eager" : "lazy"} decoding="async"
-        onError={e => failImg(e.currentTarget)} />
+    ? <img ref={checkImg} src={sized(src, Math.min(max || 960, 960))} srcSet={srcSetFor(src, max)} sizes={srcSetFor(src) ? sizes : undefined} alt={alt} className={className}
+        loading={eager ? "eager" : "lazy"} decoding="async" onError={e => failImg(e.currentTarget)} />
     : <span className="noimg-fill" role="img" aria-label={`${alt} (photo coming soon)`}><span>Alofind</span></span>;
 }

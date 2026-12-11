@@ -98,7 +98,7 @@ export function Header({ nav }: { nav: NavWithPromo[] }) {
                   <div key={c.title}><p className="mh">{c.title}</p><ul>{c.links.map(l => <li key={l.href + l.label}><Link href={l.href} onClick={() => setMenu(null)}>{l.label}</Link></li>)}</ul></div>
                 ))}<div><Link className="mall" href={n.href} onClick={() => setMenu(null)}>View all {n.label} <IconChevron dir="right" size={14} /></Link></div></div>
                 {n.promo && <Link className="mpromo" href={n.promo.href} onClick={() => setMenu(null)}>
-                  <span className="mpi"><Img src={n.promoImage} alt={n.promo.title} /></span>
+                  <span className="mpi"><Img src={n.promoImage} alt={n.promo.title} sizes="300px" max={640} /></span>
                   <span className="mpt"><b>{n.promo.title}</b><span>{n.promo.text}</span><span className="btn sm">{n.promo.cta}</span></span>
                 </Link>}
               </div>

@@ -46,14 +46,14 @@ export const SWATCH: Record<string, string> = {
 export const isColour = (v: string) => COLOURS.includes(v.trim().toLowerCase());
 
 export type Option = { name: string; values: string[] };
-export type Variant = { id: string; title: string; price: number; values: string[] };
+export type Variant = { id: string; title: string; price: number; image?: string; values: string[] };
 /** Splits variant titles like "Samsung S22 Ultra / Black" into options (Model, Colour, Storage…). */
 export function optionsOf(p: Product): { options: Option[]; variants: Variant[] } {
   const raw = p.variants && p.variants.length ? p.variants : [{ id: p.handle + "-0", title: "", price: p.price }];
   const parts = raw.map(v => (v.title || "").split(" / ").map(s => s.trim()));
   const n = Math.max(...parts.map(x => x.length));
   if (raw.length < 2 || n === 0 || parts.some(x => x.length !== n)) {
-    const variants = raw.map((v, i) => ({ id: v.id, title: v.title, price: v.price, values: raw.length > 1 ? [v.title || `Option ${i + 1}`] : [] }));
+    const variants = raw.map((v, i) => ({ id: v.id, title: v.title, price: v.price, image: (v as { image?: string }).image, values: raw.length > 1 ? [v.title || `Option ${i + 1}`] : [] }));
     return { options: raw.length > 1 ? [{ name: "Option", values: variants.map(v => v.values[0]) }] : [], variants };
   }
   const options: Option[] = [];
@@ -64,7 +64,7 @@ export function optionsOf(p: Product): { options: Option[]; variants: Variant[] 
       : n === 1 ? "Option" : `Option ${i + 1}`;
     options.push({ name, values });
   }
-  return { options, variants: raw.map((v, i) => ({ id: v.id, title: v.title, price: v.price, values: parts[i] })) };
+  return { options, variants: raw.map((v, i) => ({ id: v.id, title: v.title, price: v.price, image: (v as { image?: string }).image, values: parts[i] })) };
 }
 
 /** The slim product sent to the browser for cards, grids, filters and quick-add. */
